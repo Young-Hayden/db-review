@@ -40,6 +40,7 @@
   const els = {
     totalQ: $('total-q'),
     totalBlank: $('total-blank'),
+    bar: $('bar'),
     progress: $('progress'),
     heroStat: $('hero-stat'),
     sectionChips: $('section-chips'),
@@ -74,9 +75,10 @@
     query: '',
     shuffle: false,
   };
-  // 题目有增减时，丢弃已不存在的题号记录
+  // 题目有增减或本地数据异常时，丢弃无效的记录
   Object.keys(state.status).forEach((n) => {
-    if (!byNumber.has(Number(n))) delete state.status[n];
+    const valid = state.status[n] === 'known' || state.status[n] === 'wrong';
+    if (!byNumber.has(Number(n)) || !valid) delete state.status[n];
   });
 
   function load() {
@@ -133,10 +135,15 @@
       const id = Number(chip.dataset.section);
       chip.setAttribute('aria-pressed', id === state.section);
       if (!id) return;
-      const wrong = questions.filter((q) => q.section === id && statusOf(q) === 'wrong').length;
+      const items = questions.filter((q) => q.section === id);
+      const known = items.filter((q) => statusOf(q) === 'known').length;
+      const wrong = items.filter((q) => statusOf(q) === 'wrong').length;
+      const done = known === items.length;
       const badge = chip.querySelector('.bad-cnt');
-      badge.textContent = wrong;
-      badge.hidden = !wrong;
+      badge.textContent = done ? '✓' : wrong || '';
+      badge.hidden = !done && !wrong;
+      badge.classList.toggle('is-ok', done);
+      chip.title = `已掌握 ${known} / ${items.length}`;
     });
 
     els.filterChips.querySelectorAll('[data-filter]').forEach((chip) => {
@@ -150,6 +157,7 @@
     const marks = Object.values(state.status);
     const wrong = marks.filter((s) => s === 'wrong').length;
     els.progress.style.width = `${(marks.length / questions.length) * 100}%`;
+    els.bar.setAttribute('aria-valuenow', String(marks.length));
     els.heroStat.textContent = `已复习 ${marks.length} / ${questions.length} · 错题 ${wrong}`;
   }
 
@@ -170,8 +178,10 @@
 
   function cardHTML(q) {
     const st = statusOf(q);
+    const note = NOTES[q.n] ? `<p class="note"><b>提示</b>${esc(NOTES[q.n])}</p>` : '';
     return `<li class="q${st ? ' is-' + st : ''}${matches(q) ? '' : ' is-stale'}" id="q${q.n}" data-n="${q.n}">
       <p class="q-text"><span class="num">${q.n}</span>${textHTML(q)}</p>
+      ${note}
       <div class="q-foot">
         <button type="button" class="mini" data-act="flip" hidden></button>
         <button type="button" class="st" data-act="known" aria-pressed="${st === 'known'}">✓ 会了</button>
@@ -213,9 +223,11 @@
     card.className = `q${st ? ' is-' + st : ''}${matches(q) ? '' : ' is-stale'}`;
     card.querySelectorAll('.st').forEach((b) => b.setAttribute('aria-pressed', b.dataset.act === st));
     const flip = card.querySelector('.mini');
-    const many = q.answers.length > 1;
-    flip.hidden = state.mode !== 'hide' || !many;
-    if (many) flip.textContent = hasHidden(q) ? '显示答案' : '重新隐藏';
+    const hiddenSome = hasHidden(q);
+    // 多空题随时可整题显示；单空题在点开后再给一个“重新隐藏”
+    const showFlip = state.mode === 'hide' && (q.answers.length > 1 || !hiddenSome);
+    flip.hidden = !showFlip;
+    if (showFlip) flip.textContent = hiddenSome ? '显示答案' : '重新隐藏';
   }
 
   function paintHint() {
@@ -331,6 +343,7 @@
   $('reset').addEventListener('click', () => {
     if (!window.confirm('清空所有题目的“会了 / 没记住”记录？')) return;
     state.status = {};
+    state.revealed.clear();
     save();
     renderList();
     paintSummary();
@@ -343,6 +356,7 @@
 
   els.totalQ.textContent = questions.length;
   els.totalBlank.textContent = questions.reduce((sum, q) => sum + q.answers.length, 0);
+  els.bar.setAttribute('aria-valuemax', String(questions.length));
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === state.mode));
   renderChips();
   paintSummary();
