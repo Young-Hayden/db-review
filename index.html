@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>数据库填空题复习</title>
+  <meta name="description" content="数据库填空题自测与背诵：点击空格核对答案，记录错题，按章节和错题筛选。">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#4b6bfb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171a20" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="数据库复习">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-top">
+      <h1>数据库填空题复习</h1>
+      <span class="hero-total"><span id="total-q"></span> 题 · <span id="total-blank"></span> 空</span>
+    </div>
+    <div class="bar"><i id="progress"></i></div>
+    <p class="hero-stat" id="hero-stat"></p>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <div class="row">
+        <div class="seg" role="group" aria-label="模式">
+          <button type="button" data-mode="hide" aria-pressed="true">自测</button>
+          <button type="button" data-mode="show" aria-pressed="false">背题</button>
+        </div>
+        <button type="button" class="btn" id="search-toggle" aria-expanded="false" aria-controls="search">搜索</button>
+        <button type="button" class="btn" id="shuffle" aria-pressed="false">乱序</button>
+      </div>
+      <div class="chips" id="section-chips"></div>
+      <div class="chips" id="filter-chips"></div>
+      <div class="search" id="search" hidden>
+        <input id="search-input" type="search" placeholder="搜索题目或答案" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="搜索题目或答案">
+      </div>
+    </section>
+
+    <p class="hint" id="hint">先在心里默想答案，再点击空格核对。</p>
+
+    <ol class="list" id="list"></ol>
+    <p class="empty" id="empty" hidden></p>
+
+    <footer class="foot">
+      <button type="button" class="btn" id="replay">隐藏所有答案，重新自测</button>
+      <button type="button" class="btn" id="reset">清空学习进度</button>
+      <p>学习进度保存在本机浏览器里，清除浏览器数据后会丢失。</p>
+    </footer>
+  </main>
+
+  <button type="button" class="to-top" id="to-top" aria-label="回到顶部">↑</button>
+  <noscript><p class="hint">需要启用 JavaScript 才能使用本页。</p></noscript>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
